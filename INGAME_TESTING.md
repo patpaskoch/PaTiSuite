@@ -421,9 +421,11 @@ Regeln und Eintragen von Ergebnissen: [PaTiAdmin/docs/TESTING.md](https://github
 
 ## Kopfzeile durchsichtig (2026-11-20)
 
-- [ ] PT-SUITE-904 In jedem PaTi-Addon unter Einstellungen → Fenster die neue Zeile „Deckkraft der Kopfzeile“
+- [x] PT-SUITE-904 In jedem PaTi-Addon unter Einstellungen → Fenster die neue Zeile „Deckkraft der Kopfzeile“
   (30–100 %): kleiner Wert → die Kopfzeile wird durchsichtiger, Titel und ••• bleiben gut lesbar; bleibt nach `/reload`;
   ohne Änderung sieht alles aus wie bisher (100 %); Theme wechseln behält die Einstellung; kein Lua-Fehler
+  - ✅ VERIFIED 2026-11-10
+  - Owner: auf der Testseite mit „Geht“ bestätigt.
 - [x] PT-SUITE-905 Kopfzeilen-Symbole (Owner 2026-11-20): mit der Maus über einem PaTi-Fenster erscheinen rechts in
   der Kopfzeile drei kleine, nicht bunte Symbole: Zahnrad (Menü), Pfeil/Chevron (einklappen; eingeklappt zeigt er nach
   oben) und X (ausblenden); Maus weg → wieder weg; Symbole sauber gezeichnet (Zahnrad, schräges X), in jedem Addon;
