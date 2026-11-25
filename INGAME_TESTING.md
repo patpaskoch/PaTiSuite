@@ -433,3 +433,8 @@ Regeln und Eintragen von Ergebnissen: [PaTiAdmin/docs/TESTING.md](https://github
   - Owner 2026-11-20: bunte Kreise gefielen nicht, der Mana-Knopf in PaTiHeal verschwand darunter → Symbole statt Kreise
   - ✅ VERIFIED 2026-11-21
   - Owner: auf der Testseite mit „Geht“ bestätigt.
+
+## Menü ohne Einklappen (2026-11-25)
+- [ ] PT-SUITE-170 In jedem PaTi-Fenster auf ••• (Zahnrad) klicken: im Menü steht kein „Einklappen“/„Ausklappen“ mehr,
+  alle anderen Einträge sind noch da. Der Pfeil oben in der Kopfzeile klappt das Fenster weiterhin ein und aus
+  - MANUAL TEST REQUIRED
