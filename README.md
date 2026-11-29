@@ -20,6 +20,7 @@ Love having the right tools, but not a screen full of windows? PaTiSuite gives y
 - **Show or hide in a click:** Control individual addon windows.
 - **Clear your screen:** Show all or hide all with one action.
 - **Remember your choices:** Keep the visibility you set across reloads.
+- **Reload in one click:** A small button at the minimap reloads the interface (not in combat; can be switched off).
 - **Completely optional:** Every gameplay addon still works independently.
 
 ## Installation

@@ -173,6 +173,53 @@ end
 
 local modal
 
+-- Reload button (owner 2026-11-29) ------------------------------------------------------------------------------
+-- A small round button at the minimap: left click = /reload (blocked in combat, so no reload by accident mid-fight),
+-- right button held = drag it anywhere. A plain button: ReloadUI is allowed from an addon on a click.
+local RELOAD_SIZE, RELOAD_ICON, RELOAD_BORDER, RELOAD_RADIUS = 31, 20, 53, 80
+local reloadButton = CreateFrame("Button", "PaTiSuiteReloadButton", Minimap or UIParent)
+reloadButton:SetSize(RELOAD_SIZE, RELOAD_SIZE)
+reloadButton:SetFrameStrata("MEDIUM")
+if Minimap then reloadButton:SetFrameLevel(Minimap:GetFrameLevel() + 8) end
+reloadButton:RegisterForClicks("LeftButtonUp")
+reloadButton:RegisterForDrag("RightButton")
+reloadButton:SetHighlightTexture([[Interface\Minimap\UI-Minimap-ZoomButton-Highlight]])
+local reloadIcon = reloadButton:CreateTexture(nil, "BACKGROUND")
+reloadIcon:SetSize(RELOAD_ICON, RELOAD_ICON)
+reloadIcon:SetPoint("CENTER")
+reloadIcon:SetTexture([[Interface\Buttons\UI-RefreshButton]])
+local reloadBorder = reloadButton:CreateTexture(nil, "OVERLAY")
+reloadBorder:SetSize(RELOAD_BORDER, RELOAD_BORDER)
+reloadBorder:SetPoint("TOPLEFT")
+reloadBorder:SetTexture([[Interface\Minimap\MiniMap-TrackingBorder]])
+reloadButton:Hide() -- shown after login (DB.reloadButton)
+
+local function placeReloadButton()
+    if not DB then return end
+    reloadButton:ClearAllPoints()
+    reloadButton:SetPoint("CENTER", Minimap or UIParent, "CENTER", Logic.ReloadPosition(DB, RELOAD_RADIUS))
+    reloadButton:SetShown(DB.reloadButton)
+end
+
+reloadButton:SetScript("OnClick", function()
+    if InCombatLockdown() then say("RELOAD_COMBAT") return end
+    ReloadUI()
+end)
+UI.SetTooltip(reloadButton, function() return { L.RELOAD_TIP, L.RELOAD_DRAG_TIP } end)
+reloadButton:SetScript("OnDragStart", function(self)
+    if not DB then return end
+    GameTooltip:Hide()
+    self:SetScript("OnUpdate", function()
+        local x, y = GetCursorPosition()
+        local parent = Minimap or UIParent
+        local scale = parent:GetEffectiveScale()
+        local px, py = parent:GetCenter()
+        DB.reloadX, DB.reloadY = Logic.ClampOffset(x / scale - px), Logic.ClampOffset(y / scale - py)
+        placeReloadButton()
+    end)
+end)
+reloadButton:SetScript("OnDragStop", function(self) self:SetScript("OnUpdate", nil) end)
+
 local function buildSettings()
     modal = UI.CreateModal("PaTiSuiteSettings", function() return "PaTiSuite " .. L.SETTINGS end, 360)
     modal:AddSection("GENERAL")
@@ -205,8 +252,13 @@ local function buildSettings()
         get = function() return DB.layout end,
         set = function(layout) DB.layout = layout; refresh() end, -- applied at once, no /reload
     }))
+    modal:AddControl(UI.CreateCheckbox(modal, "RELOAD_BUTTON", {
+        get = function() return DB.reloadButton end,
+        set = function(on) DB.reloadButton = on; placeReloadButton() end,
+    }))
     modal:Finish(function()
         Logic.RestoreDefaults(DB)
+        placeReloadButton()
         window:ApplyTheme() -- Restore Defaults: theme back to default
         -- The theme chosen in PaTiSuite applies to all windows, so its reset does too — through each window's own
         -- SetSuiteTheme (every addon stores its theme itself; PaTiSuite writes no other SavedVariables).
@@ -309,6 +361,7 @@ events:SetScript("OnEvent", function(_, event)
         UI.SetLanguage(DB.language)
         window:Attach(DB, 0, 320)
         window:SetScale(DB.scale)
+        placeReloadButton()
     elseif not DB then
         return
     elseif event == "PLAYER_ENTERING_WORLD" and not restored then

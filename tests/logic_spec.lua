@@ -22,6 +22,34 @@ local function frame(shown, opts)
     return f
 end
 
+describe("Reload button (owner 2026-11-29)", function()
+    it("is on by default; a saved off stays; junk becomes on", function()
+        local Logic = load()
+        assert.is_true(Logic.Migrate(nil).reloadButton)
+        assert.is_false(Logic.Migrate({ reloadButton = false }).reloadButton)
+        assert.is_true(Logic.Migrate({ reloadButton = "x" }).reloadButton)
+    end)
+
+    it("sits on the minimap edge until dragged; a dragged offset is kept and clamped, a broken one dropped", function()
+        local Logic = load()
+        local x, y = Logic.ReloadPosition(Logic.Migrate({}), 80)
+        assert.is_true(x > 0 and y > 0) -- top right
+        assert.is_true(math.abs(math.sqrt(x * x + y * y) - 80) < 0.001)
+        local db = Logic.Migrate({ reloadX = 12, reloadY = -9999 })
+        assert.same({ 12, -Logic.MAX_OFFSET }, { Logic.ReloadPosition(db, 80) })
+        db = Logic.Migrate({ reloadX = 0 / 0, reloadY = 5 })
+        assert.is_nil(db.reloadX)
+        assert.is_nil(db.reloadY)
+    end)
+
+    it("Restore Defaults turns it on again and keeps where it was dragged", function()
+        local Logic = load()
+        local db = Logic.RestoreDefaults(Logic.Migrate({ reloadButton = false, reloadX = 3, reloadY = 4 }))
+        assert.is_true(db.reloadButton)
+        assert.equal(3, db.reloadX)
+    end)
+end)
+
 describe("Logic.Entries", function()
     it("lists only installed windows, in suite order, without the control panel itself", function()
         local Logic = load()

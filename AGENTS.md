@@ -12,7 +12,9 @@ Addon facts: `../../PaTiAdmin/docs/ARCHITECTURE.md` · open issues: `../../PaTiA
   Show/hide goes through `frame:SetSuiteShown(shown)` (the addon's own rules, e.g. blocked in combat) — never call
   `Show`/`Hide` on another addon's protected frame in combat. Only post-hooks (`HookScript` OnShow/OnHide) to follow state.
 - SavedVariables: `PaTiSuiteDB` (per character), schema 4: position, locked, scale, language, opacity, layout, collapsed,
-  visibility (schema 4 moved an old `visibility.PaTiGroup` to `PaTiLead`, `Logic.Migrate`).
+  visibility, reloadButton, reloadX/reloadY (schema 4 moved an old `visibility.PaTiGroup` to `PaTiLead`, `Logic.Migrate`).
+- Reload button (owner 2026-11-29): plain button `PaTiSuiteReloadButton` at the minimap, left click `ReloadUI()`
+  (refused in combat), right-drag moves it (`reloadX/reloadY`); setting `reloadButton` (default on).
 - Secure / combat-sensitive: none of its own. No test mode (nothing to simulate); Collapse via ••• (header only).
 - Slash commands: `/psuite`, `/patisuite`.
 

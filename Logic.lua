@@ -22,6 +22,7 @@ Logic.DEFAULTS = {
     language = "auto",
     layout = "vertical",
     collapsed = false,
+    reloadButton = true, -- the reload button at the minimap (owner 2026-11-29)
 }
 
 local function validLayout(layout)
@@ -63,8 +64,30 @@ function Logic.Migrate(db)
         if visibility.PaTiAggro == nil then visibility.PaTiAggro = visibility.PaTiTank end
         visibility.PaTiTank = nil
     end
+    if type(db.reloadButton) ~= "boolean" then db.reloadButton = Logic.DEFAULTS.reloadButton end
+    if type(db.reloadX) ~= "number" or type(db.reloadY) ~= "number" or db.reloadX ~= db.reloadX
+        or db.reloadY ~= db.reloadY then
+        db.reloadX, db.reloadY = nil, nil -- not dragged yet (or broken): the default spot on the minimap edge
+    else
+        db.reloadX, db.reloadY = Logic.ClampOffset(db.reloadX), Logic.ClampOffset(db.reloadY)
+    end
     db.schema = Logic.SCHEMA
     return db
+end
+
+-- Reload button at the minimap (owner 2026-11-29: top right at the minimap). Default spot on the minimap edge at
+-- RELOAD_ANGLE degrees (0 = right, 90 = top), below PaTiFish's button at 45; once dragged, the saved offset.
+Logic.RELOAD_ANGLE = 20
+Logic.MAX_OFFSET = 2000 -- far enough for any screen
+function Logic.ClampOffset(value)
+    if type(value) ~= "number" or value ~= value then return 0 end
+    return math.max(-Logic.MAX_OFFSET, math.min(Logic.MAX_OFFSET, value))
+end
+
+function Logic.ReloadPosition(db, radius)
+    if type(db.reloadX) == "number" and type(db.reloadY) == "number" then return db.reloadX, db.reloadY end
+    local rad = math.rad(Logic.RELOAD_ANGLE)
+    return math.cos(rad) * radius, math.sin(rad) * radius
 end
 
 -- Restore Defaults also forgets the remembered visibility: every window starts as its addon starts it again.

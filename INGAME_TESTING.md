@@ -440,3 +440,8 @@ Regeln und Eintragen von Ergebnissen: [PaTiAdmin/docs/TESTING.md](https://github
 - [ ] PT-SUITE-170 In jedem PaTi-Fenster auf ••• (Zahnrad) klicken: im Menü steht kein „Einklappen“/„Ausklappen“ mehr,
   alle anderen Einträge sind noch da. Der Pfeil oben in der Kopfzeile klappt das Fenster weiterhin ein und aus
   - MANUAL TEST REQUIRED
+
+## Neu-laden-Knopf (2026-11-29)
+- [ ] PT-SUITE-171 Nach `/reload`: an der Minimap oben rechts ein kleiner runder Knopf mit Kreispfeil (unterhalb des PaTiFish-Knopfs, nichts überdeckt); Maus darüber: „Oberfläche neu laden (/reload)“ und der Hinweis zum Verschieben; ist das Symbol leer oder falsch, bitte Screenshot
+- [ ] PT-SUITE-172 Linksklick auf den Neu-laden-Knopf: die Oberfläche lädt neu wie mit `/reload`; im Kampf: nichts passiert, im Chat „Neu laden ist im Kampf gesperrt.“
+- [ ] PT-SUITE-173 Rechte Maustaste auf dem Knopf gedrückt halten und ziehen: er folgt der Maus und bleibt dort, auch nach `/reload`; Einstellungen → „Neu-laden-Knopf an der Minimap“ aus: weg, an: wieder da
