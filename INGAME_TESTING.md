@@ -437,9 +437,10 @@ Regeln und Eintragen von Ergebnissen: [PaTiAdmin/docs/TESTING.md](https://github
   - Owner: auf der Testseite mit „Geht“ bestätigt.
 
 ## Menü ohne Einklappen (2026-11-25)
-- [ ] PT-SUITE-170 In jedem PaTi-Fenster auf ••• (Zahnrad) klicken: im Menü steht kein „Einklappen“/„Ausklappen“ mehr,
+- [x] PT-SUITE-170 In jedem PaTi-Fenster auf ••• (Zahnrad) klicken: im Menü steht kein „Einklappen“/„Ausklappen“ mehr,
   alle anderen Einträge sind noch da. Der Pfeil oben in der Kopfzeile klappt das Fenster weiterhin ein und aus
-  - MANUAL TEST REQUIRED
+  - ✅ VERIFIED 2026-11-29
+  - Owner: auf der Testseite mit „Geht“ bestätigt.
 
 ## Neu-laden-Knopf (2026-11-29)
 - [ ] PT-SUITE-171 Nach `/reload`: an der Minimap oben rechts ein kleiner runder Knopf mit Kreispfeil (unterhalb des PaTiFish-Knopfs, nichts überdeckt); Maus darüber: „Oberfläche neu laden (/reload)“ und der Hinweis zum Verschieben; ist das Symbol leer oder falsch, bitte Screenshot
