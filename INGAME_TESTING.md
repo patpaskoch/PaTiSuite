@@ -222,12 +222,14 @@ Regeln und Eintragen von Ergebnissen: [PaTiAdmin/docs/TESTING.md](https://github
 
 ## Collapse
 
-- [x] PT-SUITE-125 ••• → „Einklappen“: nur der Header bleibt, keine Einträge, kein Button, kein Hinweis
+- ~~PT-SUITE-125 ••• → „Einklappen“: nur der Header bleibt, keine Einträge, kein Button, kein Hinweis~~
   - ✅ VERIFIED 2026-11-10
   - Owner: Testseite „Geht“
-- [x] PT-SUITE-126 ••• → „Ausklappen“: Inhalt wieder sichtbar
+  - RETIRED 2026-11-29 – Owner: Einklappen/Ausklappen nicht mehr im •••-Menü, nur über den Pfeil oben rechts (seit 2026-11-25); geprüft durch PT-SUITE-170
+- ~~PT-SUITE-126 ••• → „Ausklappen“: Inhalt wieder sichtbar~~
   - ✅ VERIFIED 2026-11-10
   - Owner: Testseite „Geht“
+  - RETIRED 2026-11-29 – Owner: Einklappen/Ausklappen nicht mehr im •••-Menü, nur über den Pfeil oben rechts (seit 2026-11-25); geprüft durch PT-SUITE-170
 - [x] PT-SUITE-127 Eingeklappter Zustand bleibt nach `/reload`
   - ✅ VERIFIED 2026-11-10
   - Owner: Testseite „Geht“
