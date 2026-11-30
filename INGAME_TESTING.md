@@ -300,7 +300,7 @@ Regeln und Eintragen von Ergebnissen: [PaTiAdmin/docs/TESTING.md](https://github
   Heal, Auras, Rota und Lead nicht (Secure-Buttons); kein Lua-Fehler, kein `ADDON_ACTION_BLOCKED`; gesperrte Fenster nie
   - ✅ VERIFIED 2026-11-15
   - Owner: auf der Ingame-Testseite als „Geht“ abgehakt.
-- [x] PT-SUITE-904 Sperren/Entsperren (••• Menü, `/… lock` / `unlock`, Einstellungen): im Chat „<Addon>: Fenster
+- [x] PT-SUITE-906 Sperren/Entsperren (••• Menü, `/… lock` / `unlock`, Einstellungen): im Chat „<Addon>: Fenster
   gesperrt.“ bzw. „Fenster entsperrt: am Kopf verschieben.“ — genau eine Zeile pro Wechsel, nichts beim Login oder
   `/reload` (gilt für alle PaTi-Addons)
   - Owner 2026-11-07: beim Sperren/Entsperren soll eine Nachricht im Chat kommen
