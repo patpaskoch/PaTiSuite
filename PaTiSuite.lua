@@ -161,6 +161,14 @@ local function maxRowWidth()
     return screen * Logic.SCREEN_SHARE - 2 * PAD
 end
 
+-- Too narrow for title + header icons side by side (e.g. dropdown layout): icons stack vertically beside the window
+-- (owner wish 2026-12-02, same PaTiShared Window:SetHeaderIconsVertical pattern as PaTiSocial).
+local function placeHeaderIcons(width)
+    local needed = UI.Spacing.MD + math.ceil(UI.TextWidth(window.title)) + UI.Spacing.LG + window:HeaderIconsWidth()
+        + UI.Spacing.SM
+    window:SetHeaderIconsVertical(width < needed)
+end
+
 -- Places the entries and the button, then sizes the window; collapsed = header only. Vertical: the button below
 -- the list. Horizontal: the button is the last element of the same row (owner wish 2026-10-02) and wraps with it.
 -- Dropdown: one compact button opening a checkbox popup (owner wish 2026-12-02).
@@ -183,6 +191,7 @@ local function applyLayout()
             contentHeight = UI.Spacing.SM + 2 * LINE + PAD
         end
         window:SetWidth(inner + 2 * PAD)
+        placeHeaderIcons(inner + 2 * PAD)
         content:SetShown(not DB.collapsed)
         window:SetHeight(UI.Sizes.HeaderHeight + (DB.collapsed and 0 or contentHeight))
         return
@@ -215,6 +224,7 @@ local function applyLayout()
         contentHeight = buttonTop + UI.Sizes.ButtonHeight + PAD
     end
     window:SetWidth(inner + 2 * PAD)
+    placeHeaderIcons(inner + 2 * PAD)
     content:SetShown(not DB.collapsed)
     window:SetHeight(UI.Sizes.HeaderHeight + (DB.collapsed and 0 or contentHeight))
 end

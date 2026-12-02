@@ -6,7 +6,9 @@ Format: `## [Unreleased]` / `## [x.y.z] - YYYY-MM-DD` with Added, Changed, Fixed
 ### Added
 - Dropdown layout (owner wish 2026-12-02): Settings → Display → Layout → "Dropdown" replaces the list with one compact
   button ("Windows (x/y)") opening a multi-select checkbox popup (stays open while toggling multiple addons, with
-  "Show all / Hide all" at the top). Saved in `PaTiSuiteDB.layout`; Restore Defaults returns to Vertical.
+  "Show all / Hide all" at the top). Saved in `PaTiSuiteDB.layout`; Restore Defaults returns to Vertical. When the
+  window is too narrow for title + header icons side by side, the icons stack vertically beside the right edge (like
+  PaTiSocial).
 - Reload button at the minimap (owner 2026-11-29): a small round button on the top right of the minimap edge; left
   click reloads the interface (like `/reload`), blocked in combat; hold the right mouse button to move it anywhere
   (kept after a reload). Settings → Display → "Reload button at the minimap" switches it off.
