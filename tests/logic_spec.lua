@@ -386,3 +386,30 @@ describe("Schema 5: PaTiTank was renamed PaTiAggro (2026-10-14)", function()
         assert.same({ PaTiAggro = true }, db.visibility)
     end)
 end)
+
+describe("Dropdown layout (owner 2026-12-02)", function()
+    it("keeps a saved dropdown layout and resets it to vertical on Restore Defaults", function()
+        local Logic = load()
+        local db = Logic.Migrate({ schema = Logic.SCHEMA, layout = "dropdown" })
+        assert.equal("dropdown", db.layout)
+        assert.equal("vertical", Logic.RestoreDefaults(db).layout)
+    end)
+
+    it("Logic.ShownCount counts shown windows out of total, respecting IsSuiteShown", function()
+        local Logic = load()
+        assert.same({ 0, 0 }, { Logic.ShownCount(nil) })
+        assert.same({ 0, 0 }, { Logic.ShownCount({}) })
+        local heal, aggro, alerts = frame(true), frame(false), frame(false)
+        function alerts:IsSuiteShown() return true end
+        local entries = {
+            { name = "PaTiHeal", frame = heal },
+            { name = "PaTiAggro", frame = aggro },
+            { name = "PaTiAlerts", frame = alerts },
+        }
+        assert.same({ 2, 3 }, { Logic.ShownCount(entries) })
+        Logic.Toggle(entries[2], false)
+        assert.same({ 3, 3 }, { Logic.ShownCount(entries) })
+        Logic.SetAll(entries, false, false)
+        assert.same({ 1, 3 }, { Logic.ShownCount(entries) }) -- alerts overrides IsSuiteShown() == true
+    end)
+end)

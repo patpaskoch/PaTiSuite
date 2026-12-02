@@ -454,3 +454,10 @@ Regeln und Eintragen von Ergebnissen: [PaTiAdmin/docs/TESTING.md](https://github
 - [ ] PT-SUITE-171 Nach `/reload`: an der Minimap oben rechts ein kleiner runder Knopf mit Kreispfeil (unterhalb des PaTiFish-Knopfs, nichts überdeckt); Maus darüber: „Oberfläche neu laden (/reload)“ und der Hinweis zum Verschieben; ist das Symbol leer oder falsch, bitte Screenshot
 - [ ] PT-SUITE-172 Linksklick auf den Neu-laden-Knopf: die Oberfläche lädt neu wie mit `/reload`; im Kampf: nichts passiert, im Chat „Neu laden ist im Kampf gesperrt.“
 - [ ] PT-SUITE-173 Rechte Maustaste auf dem Knopf gedrückt halten und ziehen: er folgt der Maus und bleibt dort, auch nach `/reload`; Einstellungen → „Neu-laden-Knopf an der Minimap“ aus: weg, an: wieder da
+
+## Dropdown-Layout (2026-12-02)
+- [ ] PT-SUITE-180 Einstellungen → Darstellung → Layout „Dropdown“: wirkt sofort ohne `/reload`; das Panel zeigt nur noch einen kompakten Knopf „Fenster (x/y) ▾“, keine Zeilenliste und keinen separaten Alle-Knopf
+- [ ] PT-SUITE-181 Klick auf den Dropdown-Knopf öffnet die Liste mit Checkboxen pro Addon und „Alle ausblenden“ / „Alle einblenden“ ganz oben; Klick auf eine Checkbox blendet das Addon ein/aus, das Dropdown bleibt offen und der Zähler „Fenster (x/y)“ aktualisiert sich sofort
+- [ ] PT-SUITE-182 „Alle ausblenden“ / „Alle einblenden“ im Dropdown schaltet alle Fenster (im Kampf mit gewohntem Hinweis für Secure-Fenster), Checkboxen und Knopfzähler aktualisieren sich, Status bleibt nach `/reload`
+- [ ] PT-SUITE-183 Layout „Dropdown“ bleibt nach `/reload` erhalten; Wechsel zurück auf Vertikal/Horizontal, Einklappen (Pfeil) und Ausblenden schließen ein offenes Dropdown und funktionieren auch im Kampf ohne Lua-Fehler
+- [ ] PT-SUITE-184 deDE („Fenster (x/y)“) und enUS („Windows (x/y)“), alle Themes und Skalierungen: Dropdown-Knopf, Pfeil, Checkboxen und Tooltips sauber lesbar und nicht abgeschnitten

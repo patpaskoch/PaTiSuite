@@ -19,10 +19,10 @@ end
 
 -- Window ---------------------------------------------------------------------------------------
 -- Compact: one entry per addon = status dot + short name, sized to its text (owner wish 2026-10-02). Vertical =
--- one entry per line, horizontal = side by side (Logic.Arrange). The window is as wide as its widest part: the
--- entries, the "all" button or the header (title + ••• menu button).
+-- one entry per line, horizontal = side by side (Logic.Arrange), dropdown = one button opening a checkbox popup
+-- (owner wish 2026-12-02). The window is as wide as its widest part: content, button or header (title + icons).
 
-local LINE, PAD, DOT = 22, UI.Spacing.MD, 8
+local LINE, PAD, DOT, ARROW = 22, UI.Spacing.MD, 8, 12
 local window = UI.CreateWindow("PaTiSuiteFrame", "PaTiSuite", 120, 120)
 window:SetCombatMovable(true) -- no secure children: may be dragged in combat too (PaTiShared)
 local content = CreateFrame("Frame", nil, window) -- everything below the header; hidden while collapsed
@@ -31,6 +31,14 @@ content:SetPoint("BOTTOMRIGHT")
 local rows = {}
 local entries = {}
 local refresh -- defined below
+
+local function toggleEntry(entry)
+    -- Remembered over /reload when done (DB.visibility); a click blocked in combat remembers nothing.
+    if not Logic.Toggle(entry, InCombatLockdown(), DB.visibility) then
+        say("BLOCKED_COMBAT", Logic.Label(entry.name))
+    end
+    refresh()
+end
 
 -- Entries are buttons: a click does a safe UI action (show/hide a window), so they look clickable.
 local function newRow(index)
@@ -51,13 +59,8 @@ local function newRow(index)
     row.name:SetPoint("LEFT", row.dot, "RIGHT", UI.Spacing.MD, 0)
     row.name:SetWordWrap(false)
     row:SetScript("OnClick", function(self)
-        local entry = self.entry
-        if not entry then return end
-        -- Remembered over /reload when done (DB.visibility); a click blocked in combat remembers nothing.
-        if not Logic.Toggle(entry, InCombatLockdown(), DB.visibility) then
-            say("BLOCKED_COMBAT", Logic.Label(entry.name))
-        end
-        refresh()
+        if not self.entry then return end
+        toggleEntry(self.entry)
     end)
     UI.SetTooltip(row, function() return row.tooltipLines end)
     rows[index] = row
@@ -82,6 +85,55 @@ end
 -- One button for both: "Hide all" while every window is shown, otherwise "Show all" (owner wish 2026-09-30).
 -- Width nil = fitted to its text (follows language changes).
 local allButton = UI.CreateButton(content, "SHOW_ALL", nil, function() setAll(Logic.AllTarget(entries)) end)
+
+-- Dropdown layout (owner wish 2026-12-02): one compact button opening a multi-select checkbox popup (PaTiShared).
+-- "Show all / Hide all" sits at the top without a checkbox; each addon row keeps the popup open to toggle several.
+local function dropdownItems()
+    local items = {
+        {
+            text = Logic.AllTarget(entries) and "SHOW_ALL" or "HIDE_ALL",
+            keepOpen = true,
+            onClick = function() setAll(Logic.AllTarget(entries)) end,
+        },
+    }
+    for _, entry in ipairs(entries) do
+        local shown = Logic.IsShown(entry.frame)
+        items[#items + 1] = {
+            text = Logic.Label(entry.name),
+            checked = shown,
+            keepOpen = true,
+            tooltip = function()
+                return { entry.name, Logic.IsShown(entry.frame) and L.CLICK_TO_HIDE or L.CLICK_TO_SHOW }
+            end,
+            onClick = function() toggleEntry(entry) end,
+        }
+    end
+    return items
+end
+
+local dropdownButton = UI.CreateButton(content, nil, 120, function(self)
+    if #entries == 0 then return end
+    UI.ShowPopup(self, dropdownItems, self:GetWidth(), "LEFT")
+end)
+dropdownButton.arrow = CreateFrame("Frame", nil, dropdownButton)
+dropdownButton.arrow:SetSize(ARROW, ARROW)
+dropdownButton.arrow:SetPoint("RIGHT", -UI.Spacing.MD, 0)
+for _, line in ipairs({ UI.Line(dropdownButton.arrow, 6, -45, -2, 0), UI.Line(dropdownButton.arrow, 6, 45, 2, 0) }) do
+    UI.Paint(line, "SetColorTexture", "TextMuted")
+end
+function dropdownButton:LayoutLabel(dx, dy)
+    self.label:ClearAllPoints()
+    self.label:SetPoint("LEFT", UI.Spacing.MD + dx, dy)
+    self.label:SetPoint("RIGHT", self.arrow, "LEFT", -UI.Spacing.SM + dx, dy)
+    self.label:SetJustifyH("LEFT")
+end
+dropdownButton:LayoutLabel(0, 0)
+dropdownButton:Hide()
+
+local function dropdownWidth()
+    return UI.Spacing.MD + math.ceil(UI.TextWidth(dropdownButton.label)) + UI.Spacing.SM + ARROW + UI.Spacing.MD
+end
+
 local empty = content:CreateFontString(nil, "OVERLAY", UI.Fonts.Muted)
 empty:SetPoint("TOPLEFT", PAD, -(UI.Spacing.SM + 3))
 empty:SetJustifyH("LEFT")
@@ -111,7 +163,32 @@ end
 
 -- Places the entries and the button, then sizes the window; collapsed = header only. Vertical: the button below
 -- the list. Horizontal: the button is the last element of the same row (owner wish 2026-10-02) and wraps with it.
+-- Dropdown: one compact button opening a checkbox popup (owner wish 2026-12-02).
 local function applyLayout()
+    if DB.layout == "dropdown" then
+        allButton:Hide()
+        for index = 1, #rows do rows[index]:Hide() end
+        local hasEntries = #entries > 0
+        dropdownButton:SetShown(hasEntries)
+        local usedWidth = hasEntries and dropdownWidth() or EMPTY_WIDTH
+        local inner = math.max(usedWidth, headerWidth() - 2 * PAD)
+        empty:SetWidth(inner)
+        local contentHeight
+        if hasEntries then
+            dropdownButton:SetWidth(inner)
+            dropdownButton:ClearAllPoints()
+            dropdownButton:SetPoint("TOPLEFT", content, "TOPLEFT", PAD, -UI.Spacing.SM)
+            contentHeight = UI.Spacing.SM + UI.Sizes.ButtonHeight + PAD
+        else
+            contentHeight = UI.Spacing.SM + 2 * LINE + PAD
+        end
+        window:SetWidth(inner + 2 * PAD)
+        content:SetShown(not DB.collapsed)
+        window:SetHeight(UI.Sizes.HeaderHeight + (DB.collapsed and 0 or contentHeight))
+        return
+    end
+    dropdownButton:Hide()
+    allButton:Show()
     local inline = DB.layout == "horizontal" and #entries > 0
     local widths = {}
     for index = 1, #entries do widths[index] = rowWidth(rows[index]) end
@@ -145,20 +222,27 @@ end
 refresh = function()
     if not DB then return end
     entries = Logic.Entries(UI.WindowRegistry(), SELF)
+    local isDropdown = DB.layout == "dropdown"
     for index, entry in ipairs(entries) do
         watch(entry.frame)
-        local row = rows[index] or newRow(index)
-        local shown = Logic.IsShown(entry.frame)
-        row.entry = entry
-        row.dot:SetColorTexture(UI.Color(Logic.StateColor(shown)))
-        row.name:SetText(Logic.Label(entry.name))
-        row.name:SetTextColor(UI.Color(shown and "Text" or "TextMuted"))
-        row.tooltipLines = { entry.name, shown and L.CLICK_TO_HIDE or L.CLICK_TO_SHOW }
-        row:Show()
+        if not isDropdown then
+            local row = rows[index] or newRow(index)
+            local shown = Logic.IsShown(entry.frame)
+            row.entry = entry
+            row.dot:SetColorTexture(UI.Color(Logic.StateColor(shown)))
+            row.name:SetText(Logic.Label(entry.name))
+            row.name:SetTextColor(UI.Color(shown and "Text" or "TextMuted"))
+            row.tooltipLines = { entry.name, shown and L.CLICK_TO_HIDE or L.CLICK_TO_SHOW }
+            row:Show()
+        end
     end
-    for index = #entries + 1, #rows do rows[index].entry = nil; rows[index]:Hide() end
+    if not isDropdown then
+        for index = #entries + 1, #rows do rows[index].entry = nil; rows[index]:Hide() end
+    end
     empty:SetText(#entries == 0 and L.NO_WINDOWS or "")
     empty:SetShown(#entries == 0)
+    local shownCount, total = Logic.ShownCount(entries)
+    dropdownButton.label:SetText(L.DROPDOWN_LABEL:format(shownCount, total))
     UI.BindText(allButton.label, Logic.AllTarget(entries) and "SHOW_ALL" or "HIDE_ALL")
     allButton:SetEnabled(#entries > 0)
     applyLayout()
@@ -166,6 +250,7 @@ end
 
 local function toggleCollapsed() -- no secure frames: fine in combat
     DB.collapsed = not DB.collapsed
+    if DB.collapsed then UI.HidePopup() end
     refresh()
 end
 
@@ -280,7 +365,7 @@ end
 
 local function setShown(shown)
     window:SetShown(shown)
-    if shown then refresh() else say("HIDDEN_HINT") end
+    if shown then refresh() else UI.HidePopup(); say("HIDDEN_HINT") end
 end
 
 local function resetPosition()

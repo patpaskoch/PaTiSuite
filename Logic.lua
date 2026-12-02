@@ -9,7 +9,7 @@ Logic.SCHEMA = 5
 Logic.SCALES = { 0.8, 0.9, 1, 1.1, 1.25, 1.5 }
 Logic.ORDER = { "PaTiHeal", "PaTiAuras", "PaTiAggro", "PaTiRota", "PaTiGroup", "PaTiLead", "PaTiQuest", "PaTiDungeon",
     "PaTiSocial", "PaTiFish", "PaTiAlerts" }
-Logic.LAYOUTS = { "vertical", "horizontal" }
+Logic.LAYOUTS = { "vertical", "horizontal", "dropdown" }
 -- Horizontal: the row may use this share of the screen width before it wraps (PaTiSuite.lua computes the px).
 Logic.SCREEN_SHARE = 0.9
 
@@ -168,6 +168,15 @@ function Logic.AllTarget(entries)
         if not Logic.IsShown(entry.frame) then return true end
     end
     return #entries == 0
+end
+
+-- How many listed windows are currently shown, and how many exist in total (for the dropdown button label).
+function Logic.ShownCount(entries)
+    local shown = 0
+    for _, entry in ipairs(entries or {}) do
+        if Logic.IsShown(entry.frame) then shown = shown + 1 end
+    end
+    return shown, entries and #entries or 0
 end
 
 -- One click on a row: visible → hide, hidden → show. Returns true if done; then the new state is remembered in

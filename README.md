@@ -59,8 +59,9 @@ Open `/psuite settings` or the panel's menu to adjust the control panel. Use `/p
   itself stays visible
 - Respects each addon's rules: windows with secure buttons (Heal, Auras, Rota, Lead) cannot be shown or hidden in combat —
   PaTiSuite then says so (e.g. "Heal: not possible in combat") and changes nothing
-- Layout: vertical (one entry per line, button below, default) or horizontal (side by side, the button as the
-  last element of the row; wraps only when the screen is too narrow) — Settings → Display → Layout, at once
+- Layout: vertical (one entry per line, button below, default), horizontal (side by side, the button as the
+  last element of the row; wraps only when the screen is too narrow), or dropdown (one compact button
+  opening a multi-select checkbox popup with Show all / Hide all) — Settings → Display → Layout, at once
 - Remembers what you show or hide here: after `/reload` every window you switched in PaTiSuite is as you left it.
   Windows you never switched here start as their addon starts them. Restore Defaults forgets this
 - ••• menu: Settings, Lock, Collapse/Expand (only the header stays), Reset position, Hide. Settings: language,
